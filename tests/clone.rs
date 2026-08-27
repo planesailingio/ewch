@@ -1,0 +1,51 @@
+mod common;
+use common::Env;
+use predicates::prelude::*;
+
+#[test]
+fn clones_and_creates_worktree() {
+    let env = Env::new();
+    env.install_working_git();
+    env.install_working_grove();
+
+    env.ewch()
+        .args([
+            "clone",
+            "--root",
+            env.root().to_str().unwrap(),
+            "https://github.com/acme/widgets.git",
+        ])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("repository cloned"))
+        .stdout(predicate::str::contains("worktree created"));
+
+    let repo = env.root().join("github.com/acme/widgets");
+    assert!(repo.join(".git").is_dir(), "bare .git dir exists");
+    assert!(
+        repo.join("main").join(".git").is_file(),
+        "worktree pointer exists"
+    );
+}
+
+#[test]
+fn idempotent_rerun_reports_already_exists() {
+    let env = Env::new();
+    env.install_working_git();
+    env.install_working_grove();
+    let args = [
+        "clone",
+        "--root",
+        env.root().to_str().unwrap(),
+        "https://github.com/acme/widgets.git",
+    ];
+    env.ewch().args(args).assert().success();
+
+    // Second run: fake git must report the matching remote so it's recognised.
+    env.ewch()
+        .args(args)
+        .env("GIT_FAKE_REMOTE_URL", "https://github.com/acme/widgets.git")
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("already exists"));
+}
