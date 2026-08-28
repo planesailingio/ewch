@@ -1,12 +1,12 @@
 [package]
-name = "ewch"
-version = "0.1.0"
+name = "twig"
+version = "0.2.0"
 edition = "2021"
 rust-version = "1.82"
 license = "MIT"
 description = "An opinionated Git repository bootstrapper: predictable homes and Grove worktrees."
-repository = "https://github.com/planesailingio/ewch"
-homepage = "https://github.com/planesailingio/ewch"
+repository = "https://github.com/planesailingio/twig"
+homepage = "https://github.com/planesailingio/twig"
 readme = "README.md"
 keywords = ["git", "worktree", "grove", "clone", "cli"]
 categories = ["command-line-utilities", "development-tools"]

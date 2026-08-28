@@ -19,11 +19,6 @@ pub fn display_path(path: &Path) -> String {
     path.display().to_string()
 }
 
-/// Print the header shown before a clone summary.
-pub fn header() {
-    println!("\n  Ewch\n");
-}
-
 /// Print an aligned label/value row.
 pub fn row(label: &str, value: &str) {
     println!("  {label:<12}{value}");

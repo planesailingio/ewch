@@ -47,9 +47,9 @@ jobs:
         shell: bash
         run: |
           version="${GITHUB_REF_NAME#v}"
-          name="ewch_${version}_${{ matrix.target }}"
+          name="twig_${version}_${{ matrix.target }}"
           mkdir -p "dist/$name/bin"
-          cp "target/${{ matrix.target }}/release/ewch" "dist/$name/bin/ewch"
+          cp "target/${{ matrix.target }}/release/twig" "dist/$name/bin/twig"
           cp README.md LICENSE "dist/$name/"
           tar -C dist -czf "dist/$name.tar.gz" "$name"
           shasum -a 256 "dist/$name.tar.gz" | awk '{print $1}' > "dist/$name.tar.gz.sha256"
@@ -58,9 +58,9 @@ jobs:
         shell: pwsh
         run: |
           $version = "${env:GITHUB_REF_NAME}".TrimStart("v")
-          $name = "ewch_${version}_${{ matrix.target }}"
+          $name = "twig_${version}_${{ matrix.target }}"
           New-Item -ItemType Directory -Force -Path "dist/$name/bin" | Out-Null
-          Copy-Item "target/${{ matrix.target }}/release/ewch.exe" "dist/$name/bin/ewch.exe"
+          Copy-Item "target/${{ matrix.target }}/release/twig.exe" "dist/$name/bin/twig.exe"
           Copy-Item README.md,LICENSE "dist/$name/"
           Compress-Archive -Path "dist/$name" -DestinationPath "dist/$name.zip"
           (Get-FileHash "dist/$name.zip" -Algorithm SHA256).Hash.ToLower() | Out-File -Encoding ascii "dist/$name.zip.sha256"

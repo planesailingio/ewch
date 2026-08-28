@@ -17,7 +17,7 @@ fn vscode_config_reports_outcome_from_repo_root() {
     env.install_working_git();
 
     let assert = env
-        .ewch()
+        .twig()
         .current_dir(&repo)
         .args(["vscode-config"])
         .assert()

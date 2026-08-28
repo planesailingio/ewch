@@ -45,7 +45,7 @@ impl Env {
         }
     }
 
-    /// A fake `git` covering exactly the calls Ewch makes, keyed off argv shape.
+    /// A fake `git` covering exactly the calls Twig makes, keyed off argv shape.
     pub fn install_working_git(&self) {
         self.fake("git", FAKE_GIT);
     }
@@ -55,16 +55,16 @@ impl Env {
         self.fake("grove", FAKE_GROVE);
     }
 
-    /// Build a `Command` for the ewch binary with the fake PATH and temp HOME.
-    pub fn ewch(&self) -> Command {
-        let mut cmd = Command::cargo_bin("ewch").unwrap();
+    /// Build a `Command` for the twig binary with the fake PATH and temp HOME.
+    pub fn twig(&self) -> Command {
+        let mut cmd = Command::cargo_bin("twig").unwrap();
         // Isolate PATH to the fake bin dir plus a minimal system path (needed so
         // the shell interpreter for the fake scripts is found). This prevents a
         // real git/grove on the developer's PATH from leaking into the test.
         let path = format!("{}:/usr/bin:/bin", self.bin.display());
         cmd.env("PATH", path)
             .env("HOME", &self.home)
-            .env_remove("EWCH_ROOT");
+            .env_remove("TWIG_ROOT");
         cmd
     }
 

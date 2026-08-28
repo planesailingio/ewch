@@ -1,6 +1,6 @@
 //! Grove invocations.
 //!
-//! Ewch uses Grove as the worktree engine only. It runs `grove add <branch>`
+//! Twig uses Grove as the worktree engine only. It runs `grove add <branch>`
 //! from inside the repository directory so Grove discovers the bare repo at
 //! `<repo_dir>/.git`.
 

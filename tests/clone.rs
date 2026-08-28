@@ -8,7 +8,7 @@ fn clones_and_creates_worktree() {
     env.install_working_git();
     env.install_working_grove();
 
-    env.ewch()
+    env.twig()
         .args([
             "clone",
             "--root",
@@ -39,10 +39,10 @@ fn idempotent_rerun_reports_already_exists() {
         env.root().to_str().unwrap(),
         "https://github.com/acme/widgets.git",
     ];
-    env.ewch().args(args).assert().success();
+    env.twig().args(args).assert().success();
 
     // Second run: fake git must report the matching remote so it's recognised.
-    env.ewch()
+    env.twig()
         .args(args)
         .env("GIT_FAKE_REMOTE_URL", "https://github.com/acme/widgets.git")
         .assert()

@@ -1,6 +1,6 @@
 //! Git invocations: default-branch discovery, bare cloning, and metadata reads.
 //!
-//! Ewch shells out to the `git` executable rather than reimplementing Git.
+//! Twig shells out to the `git` executable rather than reimplementing Git.
 
 use std::path::Path;
 

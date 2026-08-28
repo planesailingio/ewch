@@ -6,7 +6,7 @@
 
 use crate::error::Error;
 
-/// A parsed Git remote, reduced to the parts Ewch needs to map it onto the
+/// A parsed Git remote, reduced to the parts Twig needs to map it onto the
 /// filesystem.
 ///
 /// `namespace` holds every path segment between the host and the repository

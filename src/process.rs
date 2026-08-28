@@ -1,6 +1,6 @@
 //! A single, small subprocess abstraction.
 //!
-//! Everything Ewch runs externally goes through [`run`]. It never uses a shell,
+//! Everything Twig runs externally goes through [`run`]. It never uses a shell,
 //! passes arguments directly, captures stdout/stderr, and preserves the exit
 //! status. It is also the one place that injects the `safe.bareRepository=all`
 //! Git setting (see [`with_git_config`]) so bare-repo operations work even when

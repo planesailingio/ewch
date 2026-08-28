@@ -1,4 +1,4 @@
-//! Minimal Ewch configuration.
+//! Minimal Twig configuration.
 //!
 //! The spec's config examples are TOML (the dependency note mentions YAML, but
 //! every example in the body is TOML, so TOML wins). We keep it deliberately
@@ -32,18 +32,18 @@ impl Config {
         }
     }
 
-    /// The config file path (`<config_dir>/ewch/config.toml`).
+    /// The config file path (`<config_dir>/twig/config.toml`).
     pub fn path() -> Option<PathBuf> {
-        dirs::config_dir().map(|d| d.join("ewch").join("config.toml"))
+        dirs::config_dir().map(|d| d.join("twig").join("config.toml"))
     }
 
     /// Resolve the effective root, honouring precedence:
-    /// `--root` > `$EWCH_ROOT` > config `root` > default (`~/git`).
+    /// `--root` > `$TWIG_ROOT` > config `root` > default (`~/git`).
     pub fn resolve_root(&self, cli_root: Option<&str>) -> String {
         if let Some(root) = cli_root {
             return root.to_string();
         }
-        if let Ok(env_root) = std::env::var("EWCH_ROOT") {
+        if let Ok(env_root) = std::env::var("TWIG_ROOT") {
             if !env_root.trim().is_empty() {
                 return env_root;
             }

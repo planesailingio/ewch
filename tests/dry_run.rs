@@ -8,7 +8,7 @@ fn dry_run_changes_nothing() {
     env.install_working_git();
     env.install_working_grove();
 
-    env.ewch()
+    env.twig()
         .args([
             "clone",
             "--dry-run",

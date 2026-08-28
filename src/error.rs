@@ -5,7 +5,7 @@
 
 use std::path::PathBuf;
 
-/// The error type returned throughout Ewch.
+/// The error type returned throughout Twig.
 #[derive(thiserror::Error, Debug)]
 pub enum Error {
     /// The remote URL could not be parsed or is unsupported.
@@ -13,12 +13,12 @@ pub enum Error {
     Remote(String),
 
     /// `git` was not found on `PATH`.
-    #[error("Ewch requires Git.\n\nInstall Git: https://git-scm.com/downloads")]
+    #[error("Twig requires Git.\n\nInstall Git: https://git-scm.com/downloads")]
     GitMissing,
 
     /// `grove` was not found on `PATH`.
     #[error(
-        "Ewch requires Grove to create Git workspaces.\n\n\
+        "Twig requires Grove to create Git workspaces.\n\n\
          Install Grove: https://github.com/captainsafia/grove"
     )]
     GroveMissing,

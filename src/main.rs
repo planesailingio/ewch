@@ -1,4 +1,4 @@
-//! Ewch — an opinionated Git repository bootstrapper.
+//! Twig — an opinionated Git repository bootstrapper.
 
 mod app;
 mod cli;
@@ -23,7 +23,7 @@ fn main() -> std::process::ExitCode {
         Command::VscodeConfig(args) => app::vscode_config(args),
         Command::Config => app::config(),
         Command::Version => {
-            println!("ewch {}", env!("CARGO_PKG_VERSION"));
+            println!("twig {}", env!("CARGO_PKG_VERSION"));
             Ok(())
         }
     };

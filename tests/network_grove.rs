@@ -10,8 +10,8 @@ use common::Env;
 fn real_clone_creates_linked_worktree() {
     let env = Env::new();
     // Use the real system PATH for this one (no fakes installed).
-    let mut cmd = assert_cmd::Command::cargo_bin("ewch").unwrap();
-    cmd.env("HOME", &env.home).env_remove("EWCH_ROOT");
+    let mut cmd = assert_cmd::Command::cargo_bin("twig").unwrap();
+    cmd.env("HOME", &env.home).env_remove("TWIG_ROOT");
 
     cmd.args([
         "clone",

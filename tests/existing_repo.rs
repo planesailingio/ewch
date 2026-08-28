@@ -12,7 +12,7 @@ fn unrelated_directory_is_refused_and_untouched() {
     std::fs::create_dir_all(&repo).unwrap();
     std::fs::write(repo.join("keep.txt"), "user data").unwrap();
 
-    env.ewch()
+    env.twig()
         .args([
             "clone",
             "--root",

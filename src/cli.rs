@@ -2,9 +2,9 @@
 
 use clap::{Parser, Subcommand};
 
-/// Ewch — give a repository a predictable home and a Grove worktree setup.
+/// Twig — give a repository a predictable home and a Grove worktree setup.
 #[derive(Debug, Parser)]
-#[command(name = "ewch", version, about, long_about = None)]
+#[command(name = "twig", version, about, long_about = None)]
 pub struct Cli {
     #[command(subcommand)]
     pub command: Command,

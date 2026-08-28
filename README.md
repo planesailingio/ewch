@@ -1,10 +1,15 @@
-# Ewch
+# Twig
 
-> **Ewch!** Your repositories know where they belong.
+<div align="center">
+  <img src="https://img.shields.io/badge/rust-1.82%2B-orange?logo=rust" alt="Rust 1.82+" />
+  <img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License" />
+</div>
 
-A tiny, opinionated CLI for cloning Git repositories into a predictable
-directory structure and setting them up as Git worktrees with
-[Grove](https://github.com/captainsafia/grove).
+> Every repository gets a trunk. Every branch gets a twig.
+
+A tiny, opinionated CLI that turns a Git remote into a predictable filesystem layout and sets up a clean worktree workflow with [Grove](https://github.com/captainsafia/grove).
+
+It removes the mental overhead of “where did I clone that repo?” and replaces it with a single, repeatable convention: the remote URL is the path.
 
 ```text
 ~/git/
@@ -24,82 +29,58 @@ directory structure and setting them up as Git worktrees with
                 └── main/
 ```
 
-**Your remote URL becomes your filesystem location.**
+## Why Twig?
 
-## Why Ewch?
+Most developers end up with repos scattered across `~/src`, `~/code`, `~/projects`, and a few abandoned folders they vaguely remember. Over time, that becomes work, not tooling.
 
-Because sometimes a repository just needs to know where it lives.
+The name is the layout: the bare clone is the trunk, and each worktree is a twig growing off it. One remote, one location, multiple workspaces.
 
-"Ewch!" is Welsh for "Go!" — the imperative of *mynd*. And that's the whole job.
-
-Give it a repository:
-
-```bash
-ewch clone git@github.com:acme/widgets.git
-```
-
-Ewch works out where it belongs, gets it there, and puts the default branch in
-its own worktree:
+Twig gives every repository a home that is derived from the remote itself, so the repository structure becomes predictable and searchable by default.
 
 ```text
-~/git/github.com/acme/widgets/
-├── .git/          # the canonical (bare) repository
-└── main/          # the default branch, as a worktree
+Remote                                                                                 Local path
+git@github.com:acme/widgets.git                                                      ~/git/github.com/acme/widgets
+https://gitlab.com/acme/platform/backend/widgets.git                              ~/git/gitlab.com/acme/platform/backend/widgets
+git@git.example.com:engineering/platform/api.git                                 ~/git/git.example.com/engineering/platform/api
 ```
 
-No repository archaeology. No remembering where you cloned something six months
-ago. No `~/src`, `~/code`, `~/projects`, `~/stuff`, and `~/stuff2`.
 
-One remote. One location. One workspace. Go.
+## Features
 
-## The problem
+- Predictable repository layout based on the remote URL
+- Bare canonical clone stored at the repository root
+- Default branch checked out as a worktree for immediate use
+- Nested namespace support for GitLab subgroups and self-hosted Git
+- Safe handling of existing repos and worktrees
+- Dry-run mode for previewing the intended destination
+- VS Code workspace generation for repository-wide worktree navigation
+- Straightforward configuration via `--root`, `TWIG_ROOT`, or config file
 
-You clone repositories all day and they end up scattered. Two checkouts of the
-same repo live in different folders with different names. Finding anything means
-remembering a decision you made months ago.
+## Install
 
-Ewch removes the decision. The remote URL *is* the path:
-
-| Remote | Location |
-| --- | --- |
-| `git@github.com:acme/widgets.git` | `~/git/github.com/acme/widgets` |
-| `https://gitlab.com/acme/platform/backend/widgets.git` | `~/git/gitlab.com/acme/platform/backend/widgets` |
-| `git@git.example.com:engineering/platform/api.git` | `~/git/git.example.com/engineering/platform/api` |
-
-## Installation
-
-With Homebrew (via the Plane Sailing tap):
+### Homebrew
 
 ```bash
-brew install planesailingio/tools/ewch
+brew install planesailingio/tools/twig
 ```
 
-With Cargo:
+### From source
 
 ```bash
-cargo install ewch
-```
-
-From source:
-
-```bash
-git clone https://github.com/planesailingio/ewch.git
-cd ewch
+git clone https://github.com/planesailingio/twig.git
+cd twig
 cargo install --path .
 ```
 
-Ewch shells out to `git` and `grove`, so both need to be on your `PATH`. Install
-Grove from <https://github.com/captainsafia/grove>.
+Twig shells out to `git` and `grove`, so both need to be on your `PATH`. Install Grove from <https://github.com/captainsafia/grove>.
 
 ## Quick start
 
 ```bash
-ewch clone git@github.com:acme/widgets.git
+twig clone git@github.com:acme/widgets.git
 ```
 
 ```text
-  Ewch
-
   Repository  github.com/acme/widgets
   Location    ~/git/github.com/acme/widgets
   Branch      main
@@ -110,13 +91,15 @@ ewch clone git@github.com:acme/widgets.git
   ~/git/github.com/acme/widgets/main
 ```
 
-Preview without touching the disk:
+Preview without making filesystem changes:
 
 ```bash
-ewch clone --dry-run git@github.com:acme/widgets.git
+twig clone --dry-run git@github.com:acme/widgets.git
 ```
 
 ## Repository layout
+
+Twig stores the canonical bare repository and the default branch worktree in a layout that matches the remote source:
 
 ```text
 ~/git/<host>/<namespace...>/<repository>/
@@ -124,7 +107,7 @@ ewch clone --dry-run git@github.com:acme/widgets.git
 └── <default-branch>/     # worktree for the remote's default branch
 ```
 
-The namespace preserves nested groups, so GitLab subgroups map naturally:
+This preserves nested groups naturally:
 
 ```text
 ~/git/gitlab.com/acme/platform/backend/widgets/
@@ -132,12 +115,11 @@ The namespace preserves nested groups, so GitLab subgroups map naturally:
 └── main/
 ```
 
-Arbitrary and self-hosted hosts work without configuration — the host name
-becomes the top-level directory.
+Arbitrary and self-hosted hosts work without additional configuration; the host becomes the top-level directory.
 
 ## Supported URL formats
 
-Both SSH and HTTPS:
+Twig accepts the common SSH and HTTPS forms:
 
 ```text
 git@github.com:owner/repo.git
@@ -147,35 +129,35 @@ https://github.com/owner/repo.git
 https://gitlab.com/group/subgroup/repo.git
 ```
 
-Normalisation drops a trailing `.git`, trailing slashes, and the username, while
-preserving the host and nested namespaces. Unsupported forms produce a clear
-error rather than a wrong guess.
+Normalization removes a trailing `.git`, trailing slashes, and any username while preserving the host and nested namespaces. Unsupported forms fail clearly rather than guessing the wrong destination.
 
 ## Configuration
 
-Ewch is happy with no configuration at all. The default root is `~/git`.
+Twig works with no configuration at all. The default root is `~/git`.
 
-To change it, create `<config-dir>/ewch/config.toml` (for example
-`~/.config/ewch/config.toml` on Linux):
+To change it, create a config file at `<config-dir>/twig/config.toml` (for example `~/.config/twig/config.toml` on Linux):
 
 ```toml
 root = "~/git"
 ```
 
-Precedence, highest first: `--root`, the `EWCH_ROOT` environment variable, the
-config file, then the built-in default.
+Precedence is highest first:
 
-> Note: the configuration format is TOML. (An earlier draft of the design notes
-> mentioned YAML; the examples were always TOML, and TOML is what shipped.)
+1. `--root`
+2. `TWIG_ROOT`
+3. config file
+4. built-in default
+
+> The config format is TOML. Earlier design notes mentioned YAML, but the shipped behavior is TOML.
 
 ## CLI reference
 
 ```text
-ewch clone <repository>     Clone into the canonical location and set up a worktree
-ewch vscode-config          Generate or refresh the VS Code workspace file
-ewch config                 Show the resolved configuration
-ewch version                Print the version
-ewch help                   Show help
+twig clone <repository>     Clone into the canonical layout and create a worktree
+twig vscode-config          Generate or refresh the VS Code workspace file
+twig config                 Show the resolved configuration
+twig version                Print the version
+twig help                   Show help
 ```
 
 `clone` options:
@@ -187,39 +169,29 @@ ewch help                   Show help
 --verbose         Print the exact commands being run
 ```
 
-### VS Code workspaces
+## VS Code workspaces
 
-When VS Code is detected, `ewch clone` (and `ewch vscode-config`) writes a
-`default.code-workspace` at the repository root. It lists every checked-out
-worktree as a folder, named `<repo>: <branch>`. The file is marked as generated;
-Ewch will not overwrite a `default.code-workspace` you wrote yourself.
+When VS Code is detected, `twig clone` and `twig vscode-config` write a generated `default.code-workspace` at the repository root. It lists each checked-out worktree as a folder named `<repo>: <branch>`.
 
-`ewch vscode-config` works whether you run it from the repository root, from
-inside one of its worktrees, or from a parent directory.
+The file is marked as generated so Twig will not overwrite a workspace file you wrote yourself.
 
-## Ewch + Grove
+`twig vscode-config` works whether you run it from the repository root, from inside a worktree, or from a parent directory.
 
-Ewch handles the front door. Grove handles the house.
+## Twig + Grove
 
-Ewch decides **where a repository lives**. Grove decides **how its worktrees
-work**. Ewch does the bare clone into the canonical location, then delegates the
-worktree to Grove rather than reimplementing another worktree abstraction.
+Twig handles the front door. Grove handles the house.
 
-Grove already provides the worktree-oriented workflow — add, list, prune,
-switch. Ewch adds the opinionated remote-to-filesystem convention on top.
+Twig decides where a repository belongs. Grove decides how its worktrees are managed. Twig performs the bare clone into the canonical location, then delegates the worktree work to Grove instead of reimplementing its own worktree abstraction.
+
+That separation keeps Twig opinionated about filesystem layout while leaving worktree operations to the tool that already does them well.
 
 ## Safety
 
-Ewch mutates the filesystem, so it favours safety over cleverness. It never
-deletes an existing repository, overwrites a worktree, or runs shell-interpreted
-commands. If the destination exists and isn't the repository you asked for, Ewch
-stops and tells you, leaving your data untouched.
+Twig is intentionally conservative. It never deletes an existing repository, overwrites a worktree, or executes shell-interpreted commands. If the destination already exists and is not the same repository, Twig stops early and leaves your data untouched.
 
 ## Platform support
 
-macOS and Linux are the primary targets. On Windows the standard path handling
-applies, but Grove itself may not be available; treat Windows support as
-best-effort until Grove confirms it.
+macOS and Linux are the primary targets. Windows is best-effort; the path handling is standard, but Grove availability may vary.
 
 ## Contributing
 
@@ -230,8 +202,8 @@ make lint   # fmt --check + clippy -D warnings
 make test
 ```
 
-The minimum supported Rust version is **1.82**.
+The minimum supported Rust version is 1.82.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+This project is licensed under the [MIT License](LICENSE).

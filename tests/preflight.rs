@@ -7,7 +7,7 @@ fn missing_grove_fails_before_mutation() {
     let env = Env::new();
     env.install_working_git(); // git present in fake bin, grove absent
 
-    env.ewch()
+    env.twig()
         .args([
             "clone",
             "--root",
@@ -27,7 +27,7 @@ fn missing_git_fails_before_mutation() {
     env.install_working_grove(); // grove present in fake bin, git absent
                                  // PATH is isolated to the fake bin + /usr/bin:/bin, and /usr/bin has a
                                  // real git, so tighten this test to a bin-only PATH with no system git.
-    env.ewch()
+    env.twig()
         .env("PATH", env.bin.to_str().unwrap())
         .args([
             "clone",
