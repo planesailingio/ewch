@@ -7,6 +7,20 @@
 
 > Every repository gets a trunk. Every branch gets a twig.
 
+## TL;DR
+
+Git gives you one branch checked out at a time. Switching means stashing whatever you're halfway through, waiting for a rebuild, and losing your place. Git already has a fix for this called a *worktree*: several branches checked out at once, each in its own folder, all sharing a single clone. Setting them up by hand is fiddly enough that most people never bother.
+
+Twig does the bothering for you, and it does two things.
+
+1. It picks the folder, derived from the remote URL. `git@github.com:acme/widgets.git` always lands at `~/git/github.com/acme/widgets`, so there's no more hunting through `~/src`, `~/code`, and `~/projects`.
+2. It sets up the worktrees, so `main` and `feature-x` can be open in separate folders at the same time. No stashing, no rebuilding after every switch.
+
+```bash
+twig clone git@github.com:acme/widgets.git
+# → ~/git/github.com/acme/widgets/main, ready to work in
+```
+
 A tiny, opinionated CLI that turns a Git remote into a predictable filesystem layout and sets up a clean worktree workflow with [Grove](https://github.com/captainsafia/grove).
 
 It removes the mental overhead of “where did I clone that repo?” and replaces it with a single, repeatable convention: the remote URL is the path.
@@ -37,12 +51,11 @@ The name is the layout: the bare clone is the trunk, and each worktree is a twig
 
 Twig gives every repository a home that is derived from the remote itself, so the repository structure becomes predictable and searchable by default.
 
-```text
-Remote                                                                                 Local path
-git@github.com:acme/widgets.git                                                      ~/git/github.com/acme/widgets
-https://gitlab.com/acme/platform/backend/widgets.git                              ~/git/gitlab.com/acme/platform/backend/widgets
-git@git.example.com:engineering/platform/api.git                                 ~/git/git.example.com/engineering/platform/api
-```
+| Remote                                                 | Local path                                       |
+| ------------------------------------------------------ | ------------------------------------------------ |
+| `git@github.com:acme/widgets.git`                      | `~/git/github.com/acme/widgets`                  |
+| `https://gitlab.com/acme/platform/backend/widgets.git` | `~/git/gitlab.com/acme/platform/backend/widgets` |
+| `git@git.example.com:engineering/platform/api.git`     | `~/git/git.example.com/engineering/platform/api` |
 
 
 ## Features
