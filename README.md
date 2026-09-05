@@ -5,16 +5,14 @@
   <img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License" />
 </div>
 
-> Every repository gets a trunk. Every branch gets a twig.
-
-## TL;DR
+## The TL;DR
 
 Git gives you one branch checked out at a time. Switching means stashing whatever you're halfway through, waiting for a rebuild, and losing your place. Git already has a fix for this called a *worktree*: several branches checked out at once, each in its own folder, all sharing a single clone. Setting them up by hand is fiddly enough that most people never bother.
 
 Twig does the bothering for you, and it does two things.
 
 1. It picks the folder, derived from the remote URL. `git@github.com:acme/widgets.git` always lands at `~/git/github.com/acme/widgets`, so there's no more hunting through `~/src`, `~/code`, and `~/projects`.
-2. It sets up the worktrees, so `main` and `feature-x` can be open in separate folders at the same time. No stashing, no rebuilding after every switch.
+2. It sets up the worktrees (think multiple local branches), so `main` and `feature-x` can be open in separate folders at the same time. No stashing, no rebuilding after every switch and importantly no cloning the same repo multiple times - saving disk space too!
 
 ```bash
 twig clone git@github.com:acme/widgets.git
