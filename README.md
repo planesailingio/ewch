@@ -1,7 +1,7 @@
 # Twig
 
 <div align="center">
-  <img src="https://img.shields.io/badge/rust-1.82%2B-orange?logo=rust" alt="Rust 1.82+" />
+  <img src="https://img.shields.io/badge/rust-1.85%2B-orange?logo=rust" alt="Rust 1.85+" />
   <img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License" />
 </div>
 
@@ -214,7 +214,7 @@ make lint   # fmt --check + clippy -D warnings
 make test
 ```
 
-The minimum supported Rust version is 1.82.
+The minimum supported Rust version is 1.85.
 
 ## License
 
