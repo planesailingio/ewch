@@ -64,6 +64,7 @@ impl Env {
         let path = format!("{}:/usr/bin:/bin", self.bin.display());
         cmd.env("PATH", path)
             .env("HOME", &self.home)
+            .env("GIT_FAKE_LOG", self.git_log())
             .env_remove("TWIG_ROOT");
         cmd
     }
@@ -71,12 +72,25 @@ impl Env {
     pub fn root(&self) -> &Path {
         &self.root
     }
+
+    /// Path of the file where the fake git appends one line per invocation.
+    pub fn git_log(&self) -> PathBuf {
+        self.dir.path().join("git.log")
+    }
+
+    /// Every fake-git invocation so far, one argv per line.
+    pub fn git_calls(&self) -> String {
+        std::fs::read_to_string(self.git_log()).unwrap_or_default()
+    }
 }
 
 /// Fake git. Recognises: `--version`, `ls-remote`, `clone`, the `--git-dir`
 /// subcommands (`rev-parse --is-bare-repository`, `config`, `fetch`,
-/// `worktree`), and `-C <wt> rev-parse --git-dir`.
+/// `branch`, `worktree`), and `-C <wt> rev-parse --git-dir`. Appends each
+/// argv to `$GIT_FAKE_LOG` so tests can assert which commands ran.
 const FAKE_GIT: &str = r#"
+[ -n "$GIT_FAKE_LOG" ] && echo "$*" >> "$GIT_FAKE_LOG"
+
 case "$1" in
   --version) echo "git version 2.49.0-fake"; exit 0 ;;
 esac
@@ -118,6 +132,7 @@ if [ "$1" = "--git-dir" ]; then
         *) exit 0 ;;
       esac ;;
     fetch) exit 0 ;;
+    branch) exit 0 ;;
     worktree) exit 0 ;;
   esac
 fi

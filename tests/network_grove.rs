@@ -40,4 +40,26 @@ fn real_clone_creates_linked_worktree() {
         git_dir.contains(".git/worktrees/master"),
         "worktree links into the bare repo: {git_dir}"
     );
+
+    // The default branch must track origin so `git pull` works out of the box.
+    let out = std::process::Command::new("git")
+        .args([
+            "-C",
+            worktree.to_str().unwrap(),
+            "rev-parse",
+            "--abbrev-ref",
+            "@{upstream}",
+        ])
+        .env("GIT_CONFIG_COUNT", "1")
+        .env("GIT_CONFIG_KEY_0", "safe.bareRepository")
+        .env("GIT_CONFIG_VALUE_0", "all")
+        .output()
+        .unwrap();
+    let upstream = String::from_utf8_lossy(&out.stdout);
+    assert_eq!(
+        upstream.trim(),
+        "origin/master",
+        "worktree branch tracks origin: stdout={upstream} stderr={}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 }

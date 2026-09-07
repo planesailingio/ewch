@@ -60,7 +60,7 @@ Twig gives every repository a home that is derived from the remote itself, so th
 
 - Predictable repository layout based on the remote URL
 - Bare canonical clone stored at the repository root
-- Default branch checked out as a worktree for immediate use
+- Default branch checked out as a worktree, tracking `origin/<branch>`, for immediate use
 - Nested namespace support for GitLab subgroups and self-hosted Git
 - Safe handling of existing repos and worktrees
 - Dry-run mode for previewing the intended destination
@@ -98,6 +98,7 @@ twig clone git@github.com:acme/widgets.git
 
   ✓ repository cloned
   ✓ worktree created
+  ✓ tracking origin/main
 
   ~/git/github.com/acme/widgets/main
 ```

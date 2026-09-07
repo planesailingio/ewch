@@ -86,6 +86,29 @@ pub fn set_fetch_refspec(git_dir: &Path, verbose: bool) -> Result<()> {
     check(out)
 }
 
+/// `git --git-dir <git_dir> branch --set-upstream-to=origin/<branch> -- <branch>`
+///
+/// The bare clone creates `refs/heads/<branch>` without any tracking config, so a
+/// worktree on it has no upstream and `git pull` refuses to run. Point it at the
+/// remote-tracking ref populated by [`set_fetch_refspec`] + [`fetch_origin`].
+/// Idempotent: re-running with the same value succeeds.
+pub fn set_upstream(git_dir: &Path, branch: &str, verbose: bool) -> Result<()> {
+    let upstream = format!("--set-upstream-to=origin/{branch}");
+    let out = run(
+        [
+            "--git-dir".as_ref(),
+            git_dir.as_os_str(),
+            "branch".as_ref(),
+            upstream.as_ref(),
+            "--".as_ref(),
+            branch.as_ref(),
+        ],
+        None,
+        verbose,
+    )?;
+    check(out)
+}
+
 /// `git --git-dir <git_dir> fetch --quiet origin`
 pub fn fetch_origin(git_dir: &Path, verbose: bool) -> Result<()> {
     let out = run(

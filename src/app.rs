@@ -150,6 +150,9 @@ pub fn clone(args: CloneArgs) -> Result<()> {
                 output::display_path(&repo_dir)
             );
             println!("Use `twig` to manage the existing repository.");
+            // Repos cloned by older versions may lack upstream tracking; the
+            // call is idempotent, so repair it on every re-run.
+            ensure_upstream(&git_dir, &branch, verbose);
             return Ok(());
         }
         Destination::Unrelated => {
@@ -235,10 +238,21 @@ fn finish_worktree(
         output::step_ok("worktree created");
     }
 
+    ensure_upstream(git_dir, branch, verbose);
     refresh_workspace(repo_dir, &remote.repository, Some(branch), verbose);
 
     println!("\n  {}", output::display_path(worktree_dir));
     Ok(())
+}
+
+/// Point the branch at `origin/<branch>` so `git pull`/`push` work in the
+/// worktree. Non-fatal: the worktree is usable without it (e.g. `--branch`
+/// names a branch that does not exist on the remote yet).
+fn ensure_upstream(git_dir: &Path, branch: &str, verbose: bool) {
+    match git::set_upstream(git_dir, branch, verbose) {
+        Ok(()) => output::step_ok(&format!("tracking origin/{branch}")),
+        Err(e) => output::step_note(&format!("could not set upstream for {branch}: {e}")),
+    }
 }
 
 /// Refresh the VS Code workspace, reporting the outcome without failing the
