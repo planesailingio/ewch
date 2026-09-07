@@ -7,7 +7,10 @@
 #   scripts/update-tap.sh <version>        # generate formula, then prompt to push
 #   TWIG_TAP_CONFIRM=1 scripts/update-tap.sh <version>   # non-interactive push
 #
-# Requires: a published GitHub release with the .sha256 sidecar files.
+# Requires: a published GitHub release with the .sha256 sidecar files. When
+# GH_TOKEN is set (the release workflow passes a GitHub App installation
+# token) it is used to clone and push the tap; otherwise the local git
+# credential helper is used.
 set -euo pipefail
 
 VERSION="${1:?usage: update-tap.sh <version> (without leading v)}"
@@ -108,11 +111,25 @@ if [ "${TWIG_TAP_CONFIRM:-0}" != "1" ]; then
   esac
 fi
 
+if [ -n "${GH_TOKEN:-}" ]; then
+  CLONE_URL="https://x-access-token:${GH_TOKEN}@github.com/${TAP_REPO}.git"
+else
+  CLONE_URL="https://github.com/${TAP_REPO}.git"
+fi
+
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
-git clone --depth 1 "https://github.com/${TAP_REPO}.git" "$WORK"
+git clone --quiet --depth 1 "$CLONE_URL" "$WORK"
 cp "$OUT" "$WORK/twig.rb"
 git -C "$WORK" add twig.rb
-git -C "$WORK" commit -m "twig ${VERSION}"
-git -C "$WORK" push
+if git -C "$WORK" diff --cached --quiet; then
+  echo "Tap already has twig ${VERSION}; nothing to push."
+  exit 0
+fi
+# Explicit identity: CI runners have none configured.
+git -C "$WORK" \
+  -c user.name="twig release bot" \
+  -c user.email="release@planesailing.io" \
+  commit --quiet -m "twig ${VERSION}"
+git -C "$WORK" push --quiet
 echo "Pushed twig ${VERSION} to ${TAP_REPO}."
