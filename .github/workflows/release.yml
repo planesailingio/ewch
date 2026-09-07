@@ -99,7 +99,7 @@ jobs:
             dist/*.zip
             dist/*.sha256
 
-  # Pushes twig.rb to planesailingio/homebrew-tools. The default GITHUB_TOKEN
+  # Pushes Formula/twig.rb to planesailingio/homebrew-tools. The default GITHUB_TOKEN
   # is scoped to this repository, so the job mints a short-lived installation
   # token for the org's tap GitHub App from two org-level values:
   #   vars.TAP_APP_ID              — the app's App ID or client ID (not secret)
@@ -137,7 +137,7 @@ jobs:
           echo "::error::Could not mint an installation token for planesailingio/homebrew-tools."
           echo "::error::'Not Found ... get-a-repository-installation' means the tap GitHub App is not installed on homebrew-tools (org settings -> GitHub Apps -> the app -> Install App / Configure -> add homebrew-tools). A JWT or signature error means TAP_APP_ID and TAP_APP_PRIVATE_KEY do not belong to the same app."
           exit 1
-      - name: Render twig.rb and push to planesailingio/homebrew-tools
+      - name: Render Formula/twig.rb and push to planesailingio/homebrew-tools
         env:
           GH_TOKEN: ${{ steps.tap-token.outputs.token }}
         run: TWIG_TAP_CONFIRM=1 scripts/update-tap.sh "${VERSION#v}"

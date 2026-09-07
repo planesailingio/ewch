@@ -19,26 +19,30 @@ REPO="planesailingio/twig"
 TAP_REPO="planesailingio/homebrew-tools"
 BASE="https://github.com/${REPO}/releases/download/v${VERSION}"
 
-# target -> (os, arch) mapping for the four Homebrew-relevant builds.
-declare -A ARCHIVE=(
-  ["darwin_amd64"]="x86_64-apple-darwin"
-  ["darwin_arm64"]="aarch64-apple-darwin"
-  ["linux_amd64"]="x86_64-unknown-linux-gnu"
-  ["linux_arm64"]="aarch64-unknown-linux-gnu"
-)
+# (os, arch) -> Rust target triple for the four Homebrew-relevant builds.
+# A case statement rather than an associative array so the script runs on
+# macOS's stock bash 3.2 as well as the bash 5 on CI runners.
+target() {
+  case "$1" in
+    darwin_amd64) echo "x86_64-apple-darwin" ;;
+    darwin_arm64) echo "aarch64-apple-darwin" ;;
+    linux_amd64)  echo "x86_64-unknown-linux-gnu" ;;
+    linux_arm64)  echo "aarch64-unknown-linux-gnu" ;;
+    *) echo "update-tap.sh: unknown platform '$1'" >&2; exit 1 ;;
+  esac
+}
 
 fetch_sha() {
-  local target="$1"
-  local file="twig_${VERSION}_${target}.tar.gz.sha256"
+  local file="twig_${VERSION}_$(target "$1").tar.gz.sha256"
   curl -fsSL "${BASE}/${file}" | tr -d '[:space:]'
 }
 
-SHA_DARWIN_AMD64="$(fetch_sha "${ARCHIVE[darwin_amd64]}")"
-SHA_DARWIN_ARM64="$(fetch_sha "${ARCHIVE[darwin_arm64]}")"
-SHA_LINUX_AMD64="$(fetch_sha "${ARCHIVE[linux_amd64]}")"
-SHA_LINUX_ARM64="$(fetch_sha "${ARCHIVE[linux_arm64]}")"
+SHA_DARWIN_AMD64="$(fetch_sha darwin_amd64)"
+SHA_DARWIN_ARM64="$(fetch_sha darwin_arm64)"
+SHA_LINUX_AMD64="$(fetch_sha linux_amd64)"
+SHA_LINUX_ARM64="$(fetch_sha linux_arm64)"
 
-url() { echo "${BASE}/twig_${VERSION}_${ARCHIVE[$1]}.tar.gz"; }
+url() { echo "${BASE}/twig_${VERSION}_$(target "$1").tar.gz"; }
 
 OUT="twig.rb"
 cat > "$OUT" <<RUBY
@@ -103,7 +107,7 @@ RUBY
 echo "Generated ${OUT} for v${VERSION}."
 
 if [ "${TWIG_TAP_CONFIRM:-0}" != "1" ]; then
-  printf 'Push %s to %s? This updates a public repository. [y/N] ' "$OUT" "$TAP_REPO"
+  printf 'Push %s to %s as Formula/twig.rb? This updates a public repository. [y/N] ' "$OUT" "$TAP_REPO"
   read -r reply
   case "$reply" in
     y|Y) ;;
@@ -117,11 +121,19 @@ else
   CLONE_URL="https://github.com/${TAP_REPO}.git"
 fi
 
+# The tap keeps formulae under Formula/ (Homebrew's conventional layout). A
+# root-level twig.rb from earlier releases is removed in the same commit so
+# Homebrew never sees two definitions of the same formula.
+TAP_FORMULA="Formula/twig.rb"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 git clone --quiet --depth 1 "$CLONE_URL" "$WORK"
-cp "$OUT" "$WORK/twig.rb"
-git -C "$WORK" add twig.rb
+mkdir -p "$WORK/Formula"
+cp "$OUT" "$WORK/$TAP_FORMULA"
+git -C "$WORK" add "$TAP_FORMULA"
+if [ -f "$WORK/twig.rb" ]; then
+  git -C "$WORK" rm --quiet twig.rb
+fi
 if git -C "$WORK" diff --cached --quiet; then
   echo "Tap already has twig ${VERSION}; nothing to push."
   exit 0
@@ -132,4 +144,4 @@ git -C "$WORK" \
   -c user.email="release@planesailing.io" \
   commit --quiet -m "twig ${VERSION}"
 git -C "$WORK" push --quiet
-echo "Pushed twig ${VERSION} to ${TAP_REPO}."
+echo "Pushed twig ${VERSION} to ${TAP_REPO} (${TAP_FORMULA})."

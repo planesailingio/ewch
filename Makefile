@@ -60,5 +60,5 @@ bump: ## Bump version, commit, tag and push (usage: make bump V=0.3.0)
 tap-formula: ## Generate twig.rb for the current version (no push)
 	@TWIG_TAP_CONFIRM=0 scripts/update-tap.sh $(VERSION) < /dev/null || true
 
-tap-update: ## Generate twig.rb and push it to the Homebrew tap (prompts first)
+tap-update: ## Generate twig.rb and push it to the tap as Formula/twig.rb (prompts first)
 	scripts/update-tap.sh $(VERSION)
